@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公休日 15 分鐘｜火鍋店曝光案例分析</title>
+<meta name="description" content="案例分析／方法論示範：火鍋店老闆公休那天，怎麼把下一週的曝光排好。以川魚堂公開資料為例，非官方、非代操成果。">
+<script>
+/* ========== 換店只改這一塊 ========== */
+const SHOP = {
+  name: "川魚堂",
+  type: "藥膳火鍋",
+  city: "中和",
+  addr: "新北市中和區自立路58巷2號（捷運秀朗橋站 2 號出口走 4 分鐘）",
+  tags: "#川魚堂 #中和美食 #中永和火鍋 #秀朗橋站美食 #深夜食堂",
+  points: ["三種自熬湯底：養生藥膳、大漢蒙古、天香麻辣（不用牛油）", "每種湯底每天限量 20 鍋", "店裡約 12 個座位，開到凌晨一點"],
+  story: "老師傅要退休的時候，Jason 利用休假去學，把那鍋湯接了下來。現在他在中和的巷子裡開了一間約 12 個座位的火鍋店，三種湯底自己熬，每種每天只有 20 鍋，賣完就沒了。麻辣鍋不用牛油，湯可以直接喝。店開到凌晨一點。"
+};
+/* 老闆在網頁上改得到的欄位（預設值） */
+const DEFAULTS = {
+  hours: "平日 11:30–13:30、17:00–01:00／假日 17:00–01:00（週三公休）",
+  limited: "月見火山鍋，每天限量 3 份",
+  season: "",
+  notice: "平日中午也開了，11:30–13:30。12/31（四）公休一天"
+};
+/* 三週主題，輪完再從頭；想換新的就用「請 Claude 寫新的」 */
+const THEMES = [
+  { name: "湯",
+    hook: "麻辣鍋的湯，可以直接喝",
+    body: "我們的麻辣湯底不用牛油。\n第一次來，先不要急著下料，喝一口湯再說。\n\n三種湯都是自己熬的，每種一天 20 鍋，賣完就收。",
+    threads: "你吃麻辣鍋會喝湯嗎？\n我們家的不用牛油，可以喝",
+    shots: [["0–2 秒", "湯滾的特寫，越近越好", "麻辣鍋的湯，你敢喝嗎"], ["2–6 秒", "湯勺舀起來，讓鏡頭看到湯色", "這鍋不用牛油"], ["6–11 秒", "三種湯底排在一起", "三種湯，每種一天 20 鍋"], ["11–15 秒", "店門口招牌", "中和，開到凌晨一點"]],
+    slides: ["麻辣鍋的湯\n可以直接喝", "因為\n不用牛油", "三種湯\n都自己熬", "每種一天\n只有 20 鍋"] },
+  { name: "花椒油",
+    hook: "桌上那罐花椒油，是我自己炒的",
+    body: "不是買現成的，花椒下鍋自己炒。\n\n第一次先不要加太多，滴一點在肉上，試過再說。",
+    threads: "火鍋店的花椒油，你會加嗎？\n我們家的是自己炒的，建議先滴一點就好",
+    shots: [["0–2 秒", "花椒下鍋，錄到聲音", "這個聲音，你聞得到嗎"], ["2–7 秒", "翻炒，鏡頭不要動", "花椒油自己炒"], ["7–11 秒", "滴在剛涮好的肉上", "先滴一點就好"], ["11–15 秒", "店門口招牌", "中和，開到凌晨一點"]],
+    slides: ["桌上那罐\n花椒油", "店裡\n自己炒的", "滴一點\n在肉上就好", "你吃火鍋\n會加嗎"] },
+  { name: "接手的故事",
+    hook: "老師傅退休那年，我把這鍋湯接下來",
+    body: "手藝是利用休假去學的。\n\n現在店裡大概 12 個位子，三種湯底自己熬，開到凌晨一點。",
+    threads: "利用休假去跟老師傅學熬湯\n後來他退休，這鍋湯換我熬",
+    shots: [["0–2 秒", "老闆背影，正在熬湯", "這鍋湯差點就沒了"], ["2–7 秒", "手部特寫：放料、攪湯", "老師傅退休，我利用休假去學"], ["7–12 秒", "老闆看鏡頭，自己講一句話", "現在換我熬"], ["12–16 秒", "店門口招牌", "中和，開到凌晨一點"]],
+    slides: ["這鍋湯\n差點就沒了", "老師傅\n要退休", "我利用休假\n去學", "現在\n換我熬"] }
+];
+/* ========== 換店到這裡為止 ========== */
+</script>
+<style>
+:root{--ink:#1c2521;--paper:#f1f3ee;--card:#fff;--line:#d5dad1;--dim:#59645d;--yolk:#f6b92b;--red:#b92d1b;--ok:#23694a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main,.in{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2,h3,p{margin:0}
+header{background:var(--ink);color:#f5f6f1;overflow:hidden}
+header .in{padding-top:26px;padding-bottom:30px}
+h1{font-size:clamp(34px,9vw,54px);line-height:1.15;font-weight:900}
+.tag{display:inline-block;margin-bottom:12px;padding:3px 12px;border:2px solid var(--yolk);border-radius:6px;color:var(--yolk);font-weight:700;font-size:15px}
+.sub{margin-top:10px;max-width:30em;color:#d3dad4}
+.moon{display:flex;align-items:flex-end;gap:26px;margin-top:26px}
+.moon div{font-size:14px;line-height:1.45;color:#d3dad4}
+.moon b{display:block;font-size:22px;color:#fff}
+.moon i{display:block;border-radius:50%;background:var(--yolk);margin-bottom:10px}
+.moon .s{width:16px;height:16px}.moon .l{width:152px;height:152px}
+.src{font-size:13px;color:#aeb8b0;margin-top:16px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;padding:0 10px}
+nav button{flex:1;border:0;background:none;padding:13px 4px;font:inherit;font-weight:700;font-size:16px;color:var(--dim);border-bottom:4px solid transparent;cursor:pointer;min-height:50px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--yolk)}
+section{padding:26px 0 40px}
+h2{font-size:25px;line-height:1.35}
+.lead{color:var(--dim);margin:6px 0 18px}
+h3{font-size:19px;margin:32px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.chk{display:flex;gap:12px;cursor:pointer;font-weight:700;font-size:18px;line-height:1.5}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--ok);margin:1px 0 0}
+.card p{margin-top:8px}
+.how{border-top:1px solid var(--line);padding-top:8px}
+.dim{color:var(--dim);font-size:15px}
+.done{background:#e8f1eb}
+button.go{font:inherit;font-weight:700;min-height:46px;padding:9px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;margin:12px 8px 0 0}
+button.alt{background:none;color:var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{font:inherit;min-height:44px;padding:7px 15px;border-radius:8px;border:1px solid #9aa59d;background:var(--card);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--yolk);border-color:var(--yolk);font-weight:700}
+:focus-visible{outline:3px solid #2c6fd6;outline-offset:2px}
+label.f{display:block;font-weight:700;margin-top:12px}
+label.f input{display:block;width:100%;font:inherit;padding:10px 12px;border:1px solid #9aa59d;border-radius:8px;margin-top:4px;background:#fff;color:var(--ink)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:14px;background:var(--paper);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;vertical-align:top;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}
+td:first-child{white-space:nowrap;color:var(--dim)}
+.slides{display:flex;gap:10px;overflow-x:auto;padding:12px 0;scroll-snap-type:x proximity}
+.slides img{width:216px;height:270px;flex:none;border-radius:6px;scroll-snap-align:start}
+a{color:var(--red)}
+ol,ul{padding-left:1.3em;margin:8px 0}
+footer{border-top:1px solid var(--line);padding:22px 0 90px;font-size:14px;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <p class="tag">案例分析／方法論示範</p>
+  <h1>公休日 15 分鐘</h1>
+  <p class="sub">給一個人顧店、一個人做行銷的火鍋店老闆。公休那天打開，把下一週要發的東西排好，讓沒來過的人看到你。</p>
+  <p class="sub">這裡用川魚堂的公開資料當例子，不是川魚堂官方內容，也不是代操成果。</p>
+  <div class="moon">
+    <div><i class="s"></i><b>約 450</b>自己帳號的影片<br>平常的觀看數</div>
+    <div><i class="l"></i><b>4.1 萬</b>跟故事帳號合作的<br>那一支</div>
+  </div>
+  <p class="src">同一家店，圓的面積就是觀看數。川魚堂 IG 公開數字，2026/12/23 看了 40 支影片，450 是中位數。</p>
+</div></header>
+
+<nav><div class="in" role="tablist">
+  <button role="tab" id="t0" aria-controls="p0" aria-selected="true">1 門面健檢</button>
+  <button role="tab" id="t1" aria-controls="p1" aria-selected="false">2 本週 3 件</button>
+  <button role="tab" id="t2" aria-controls="p2" aria-selected="false">3 借流量</button>
+</div></nav>
+
+<main>
+<section id="p0" role="tabpanel" aria-labelledby="t0">
+  <h2>先補客人會卡住的地方</h2>
+  <p class="lead">我們當了一次「第一次想找這家店的客人」，看到這幾處可以補。修一次就好，之後不用每週做。<b id="cnt"></b></p>
+  <div id="health"></div>
+  <button class="go" data-tab="1">下一步：拿本週 3 件</button>
+</section>
+
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+  <h2>這週發這 3 件就夠</h2>
+  <p class="lead">選主題、改幾個字、複製，貼到 <a href="https://business.facebook.com/" target="_blank" rel="noopener">Meta Business Suite</a> 排程。下面的文字和圖會跟著你改的內容換。</p>
+  <div class="pick" id="themes" role="group" aria-label="本週主題"></div>
+  <div class="card">
+    <b>這週有變的話，改這裡</b>
+    <label class="f">營業時間<input data-f="hours"></label>
+    <label class="f">這週主打<input data-f="limited"></label>
+    <label class="f">新菜／當季食材（沒有就空著）<input data-f="season" placeholder="例如：大陸妹、手工芋泥貢丸"></label>
+    <label class="f">公告<input data-f="notice"></label>
+    <button class="go alt" id="reset">改回原本的</button>
+  </div>
+
+  <h3>第 1 件：一支 15 秒短影片</h3>
+  <p class="dim">短影片比較會被推給還沒追蹤你的人。手機直拍，照順序拍四段接起來。</p>
+  <div class="card"><table><thead><tr><th>時間</th><th>拍什麼</th><th>字幕</th></tr></thead><tbody id="shots"></tbody></table>
+  <button class="go" data-copy="shots">複製拍攝表</button></div>
+
+  <h3>第 2 件：一組 5 張輪播圖</h3>
+  <p class="dim">圖已經做好。手機長按圖片就能存，電腦按下面的按鈕。</p>
+  <div class="slides" id="slides" tabindex="0" aria-label="輪播圖，可左右滑"></div>
+  <button class="go" id="dl">下載 5 張圖</button>
+  <div class="card"><b>配這段文字</b>
+    <div class="pick" id="plats" role="group" aria-label="平台" style="margin-top:10px"></div>
+    <div class="txt" id="post"></div>
+    <button class="go" data-copy="post">複製這段</button></div>
+
+  <h3>第 3 件：一則公告</h3>
+  <div class="card"><div class="txt" id="noticeTxt" style="margin-top:0"></div>
+    <button class="go" data-copy="noticeTxt">複製公告</button>
+    <p class="dim">IG 限時動態、LINE、Google 商家都貼同一段，客人在哪裡看到的時間都一樣。</p></div>
+
+  <h3>三個主題都發完了？請 Claude 寫新的</h3>
+  <div class="card"><p style="margin-top:0">按下去會把店的資料、這週的內容和寫法要求整理成一段話。貼進你本來就在用的 Claude，就會拿到下一週的 3 件。</p>
+    <label class="f">下週想講什麼（可以空著讓它想）<input id="topic" placeholder="例如：冬至、新的菜、下雨天"></label>
+    <button class="go" data-copy="prompt">複製給 Claude</button>
+    <a href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude</a>
+    <details style="margin-top:12px"><summary>先看會貼什麼</summary><div class="txt" id="prompt"></div></details></div>
+  <button class="go" data-tab="2">下一步：借流量</button>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <h2>一個月邀兩個人來拍</h2>
+  <p class="lead">觀看最高的兩支，都是跟別人合作的。所以與其每天多發一篇，不如把故事借給別人講。</p>
+  <div class="card"><table><thead><tr><th>找誰</th><th>為什麼</th></tr></thead><tbody>
+    <tr><td>合作過的人</td><td>已經認識，最好開口。<a href="https://www.instagram.com/riverfishsugar/reel/DUacU--j2gM/" target="_blank" rel="noopener">創業故事那支</a> 4.1 萬、<a href="https://www.instagram.com/riverfishsugar/reel/DbYBCFQPc2Y/" target="_blank" rel="noopener">美食帳號實吃</a> 8,836</td></tr>
+    <tr><td>講故事的</td><td>「休假去學、把湯接下來」本身就是一個故事</td></tr>
+    <tr><td>在地美食</td><td>粉絲就住中永和，看了真的走得到</td></tr>
+  </tbody></table></div>
+
+  <h3>邀約訊息</h3>
+  <div class="card">
+    <label class="f" style="margin-top:0">對方名字<input id="who" placeholder="例如：小美"></label>
+    <label class="f">你想招待什麼<input id="treat" value="兩人份的鍋"></label>
+    <div class="txt" id="invite"></div>
+    <button class="go" data-copy="invite">複製邀約</button>
+  </div>
+  <h3>對方答應後，傳這包給他</h3>
+  <div class="card"><div class="txt" id="kit" style="margin-top:0"></div>
+    <button class="go" data-copy="kit">複製素材包</button></div>
+  <div class="card"><b>發文時記得兩件事</b><ol><li>請對方發佈時用「邀請協作者」加你，影片會同時出現在兩邊的帳號。</li><li>有招待就請對方標明是合作，對你們兩個都比較安全。</li></ol></div>
+
+  <h3>怎麼知道有沒有用</h3>
+  <div class="card"><p style="margin-top:0">觀看變多，不等於客人變多。先記一週現況，照做兩週，再比這三個數字：</p>
+    <ul><li>Google 商家的「路線」和「電話」點擊</li><li>IG 非粉絲的觸及</li><li>結帳時問一句「怎麼知道我們的」</li></ul></div>
+</section>
+
+<footer>
+  <p>nuva 討伐戰 #7 參賽作品，案例分析／方法論示範。不是川魚堂官方網站，未經官方背書，也不是代操成果。數字來自 2026/12/23 的公開頁面；文案和時間請老闆確認過再發。</p>
+  <p>你改的內容只存在這支手機的瀏覽器，不會傳出去。每月費用 0 元。</p>
+</footer>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || "{}") } } catch { return { ...d } } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const F = load("rf-fields", DEFAULTS), C = load("rf-checks", {}), S = load("rf-ui", { theme: 0, plat: "IG" });
+
+const HEALTH = [
+  ["IG 簡介加上官網連結", "現在只連到點餐頁，從 IG 來的人看不到品牌故事和完整時間。", "IG →「編輯個人檔案」→「連結」→「新增外部連結」，貼上官網。約 2 分鐘。", "https://jason155305.github.io/riverfishofficial-website/"],
+  ["讓 IG 的人知道中午也有開", "平日中午這個月才開始營業，官網和 Google 都寫了，IG 影片的文字常只寫 17:00–01:00。只看 IG 的人還不知道。", "把下面這行貼到 IG 簡介，以後每篇也用同一行。「本週 3 件」的公告也幫你寫好了。約 5 分鐘。", () => F.hours],
+  ["線上點餐少一通電話", "點餐頁寫「點完餐請電話確認，否則不會出餐」。第一次點的人可能就在這裡放棄。", "問 iCHEF 客服這一句。約 5 分鐘。", "你好，我們的線上點餐目前要客人再打電話確認才會出餐。想請問能不能改成系統直接接單，或用通知提醒我們？需要另外付費嗎？"],
+  ["回覆 Google 評論", "看了 178 則有文字的評論，70 則有回覆。新客人會看老闆怎麼回，尤其是低分的。", "每週回 3 則，先回低分。複製下面這段，把評論貼在後面，請 Claude 起草。每週約 5 分鐘。", "我是火鍋店老闆，請幫我回覆下面這則 Google 評論。口氣像本人，三句以內，不要官腔。如果是抱怨，先承認他遇到的事，再說我會怎麼做；我沒說會做的事不要替我答應。評論："]
+];
+const val = v => typeof v === "function" ? v() : v;
+
+$("#health").append(...HEALTH.map(([t, why, how, copy], i) => {
+  const d = document.createElement("div"); d.className = "card";
+  d.innerHTML = `<label class="chk"><input type="checkbox"><span>${t}</span></label><p>${why}</p><p class="how"><b>怎麼補：</b>${how}</p><div class="txt"></div><button class="go alt">複製</button>`;
+  const box = d.querySelector("input");
+  box.checked = !!C[i];
+  box.onchange = () => { C[i] = box.checked; save("rf-checks", C); checks() };
+  d.querySelector("button").onclick = () => copyText(val(copy));
+  return d;
+}));
+function checks() {
+  $$("#health .card").forEach((d, i) => d.classList.toggle("done", !!C[i]));
+  $("#cnt").textContent = `已補 ${HEALTH.filter((_, i) => C[i]).length}／${HEALTH.length}`;
+}
+
+const extra = () => [F.limited && `這週主打：${F.limited}`, F.season && `這週有：${F.season}`].filter(Boolean).join("\n");
+const info = () => `📍 ${SHOP.addr}\n🕔 ${F.hours}`;
+const join = (...a) => a.filter(Boolean).join("\n\n");
+const POST = {
+  IG: t => join(t.hook, t.body, extra(), info(), SHOP.tags),
+  FB: t => join(t.hook, t.body, extra(), info()),
+  Threads: t => t.threads,
+  LINE: t => join(t.hook, extra(), F.hours, "要留位子直接回這則訊息就可以"),
+  Google: t => join(t.hook, t.body, extra(), F.hours)
+};
+const shotsText = t => `【${t.name}】15 秒短影片\n` + t.shots.map(s => `${s[0]}｜拍：${s[1]}｜字幕：${s[2]}`).join("\n");
+const promptText = t => `你是${SHOP.name}（${SHOP.city}，${SHOP.type}）的社群小編，老闆自己一個人顧店，請幫他準備下一週的 3 件內容。
+
+店的資料：
+- ${SHOP.points.join("\n- ")}
+- 故事：${SHOP.story}
+- 地址：${SHOP.addr}
+- 營業時間：${F.hours}
+- 這週主打：${F.limited || "無"}
+- 新菜／當季：${F.season || "無"}
+- 這週已經發過的主題：${t.name}（${t.hook}）
+
+下週想講：${$("#topic").value.trim() || "請給我 3 個題目讓我選，先不要寫"}
+
+請產出：
+1. 一支 15 秒短影片：4 個鏡頭，每個寫時間、拍什麼、字幕。前 2 秒就要讓沒來過的人停下來
+2. 一組 5 張輪播：每張一句話，12 個字以內
+3. 一則公告
+每件都給 IG、FB、Threads、LINE、Google 商家的版本。
+
+寫法：
+- 像老闆本人在講話，短句，不要形容詞堆疊，不要「首先、其次、總之」
+- 只能用上面有的資料；缺什麼就問我，不要自己編
+- 不要寫養生、治療、改善體質這類療效`;
+
+/* 輪播圖：直接在瀏覽器畫，不用任何付費服務 */
+function drawSlide(text, i, n, small) {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const g = c.getContext("2d"), font = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const [bg, moon, ink] = [["#1c2521", "#f6b92b", "#ffffff"], ["#f6b92b", "#ffffff", "#1c2521"], ["#b92d1b", "#f6b92b", "#ffffff"]][i % 3];
+  g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = moon; g.beginPath();
+  g.arc(...[[830, 270, 180], [240, 290, 130], [850, 250, 110], [230, 260, 90], [860, 240, 60]][i], 0, 7); g.fill();
+  g.fillStyle = ink; g.textBaseline = "alphabetic";
+  const size = small ? 58 : 148;
+  g.font = `900 ${size}px ${font}`;
+  const lines = text.split("\n").flatMap(p => {
+    const out = [""];
+    for (const ch of p) g.measureText(out.at(-1) + ch).width > 900 ? out.push(ch) : out[out.length - 1] += ch;
+    return out;
+  });
+  const lh = size * 1.3;
+  lines.forEach((l, k) => g.fillText(l, 90, 1130 - (lines.length - 1 - k) * lh));
+  g.font = `700 38px ${font}`;
+  g.fillText(`${SHOP.name} ${SHOP.type}`, 90, 1265);
+  g.textAlign = "right"; g.fillText(`${i + 1}/${n}`, 990, 1265);
+  return c.toDataURL("image/jpeg", .92);
+}
+function slides(t) {
+  const all = [...t.slides, `${SHOP.addr}\n\n${F.hours}`];
+  $("#slides").replaceChildren(...all.map((s, i) => {
+    const im = new Image(); im.src = drawSlide(s, i, all.length, i === all.length - 1); im.alt = s.replace(/\n+/g, " "); return im;
+  }));
+}
+
+function render() {
+  const t = THEMES[S.theme] || THEMES[0];
+  $$("#themes button").forEach((b, i) => b.setAttribute("aria-pressed", THEMES[i] === t));
+  $$("#plats button").forEach(b => b.setAttribute("aria-pressed", b.textContent === S.plat));
+  $("#shots").replaceChildren(...t.shots.map(r => { const tr = document.createElement("tr"); r.forEach(x => tr.insertCell().textContent = x); return tr }));
+  $("#post").textContent = (POST[S.plat] || POST.IG)(t);
+  $("#noticeTxt").textContent = F.notice ? `【公告】${F.notice}\n其他時間照常：${F.hours}\n${SHOP.name} ${SHOP.type}` : "這週沒有公告，可以跳過這件。";
+  $("#prompt").textContent = promptText(t);
+  $("#invite").textContent = `${$("#who").value.trim() || "（對方名字）"} 你好，我是${SHOP.city}${SHOP.name}的老闆。\n我們是一間約 12 個座位的${SHOP.type}，湯底是老師傅退休時我接下來自己熬的。\n\n看了你的影片，覺得你很會拍這種小店，想請你來吃${$("#treat").value.trim() || "一鍋"}，喜歡再拍，不喜歡也沒關係。\n\n我可以先把店的故事和能拍的畫面整理給你，省你做功課的時間。\n營業時間：${F.hours}`;
+  $("#kit").textContent = `【店的故事】\n${SHOP.story}\n\n【三個重點】\n${SHOP.points.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n【可以拍的畫面】\n・湯滾的特寫\n・花椒下鍋\n・${F.limited || "招牌鍋"}\n・老闆熬湯\n\n【店家資訊】\n${SHOP.addr}\n${F.hours}`;
+  $$("#health .txt").forEach((d, i) => d.textContent = val(HEALTH[i][3]));
+  checks();
+}
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800) }
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s) }
+  catch {
+    const a = document.createElement("textarea"); a.value = s; a.style.cssText = "position:fixed;top:0;opacity:0"; document.body.append(a); a.select();
+    const ok = document.execCommand("copy"); a.remove();
+    if (!ok) return toast("複製不了，請長按文字選取");
+  }
+  toast("複製好了，去貼上吧");
+}
+function tab(i) {
+  $$("nav button").forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; $("#p" + k).hidden = k !== i });
+}
+
+THEMES.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t.name; b.onclick = () => { S.theme = i; save("rf-ui", S); render(); slides(t) }; $("#themes").append(b) });
+Object.keys(POST).forEach(p => { const b = document.createElement("button"); b.textContent = p; b.onclick = () => { S.plat = p; save("rf-ui", S); render() }; $("#plats").append(b) });
+$$("[data-f]").forEach(el => {
+  el.value = F[el.dataset.f];
+  el.oninput = () => { F[el.dataset.f] = el.value.trim(); save("rf-fields", F); render() };
+  el.onchange = () => slides(THEMES[S.theme] || THEMES[0]);
+});
+$("#reset").onclick = () => { Object.assign(F, DEFAULTS); save("rf-fields", F); $$("[data-f]").forEach(el => el.value = F[el.dataset.f]); render(); slides(THEMES[S.theme] || THEMES[0]); toast("改回來了") };
+["#topic", "#who", "#treat"].forEach(s => $(s).oninput = render);
+$$("[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy === "shots" ? shotsText(THEMES[S.theme] || THEMES[0]) : $("#" + b.dataset.copy).textContent));
+$$("nav button").forEach((b, i) => { b.onclick = () => tab(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + 3) % 3; tab(n); $("#t" + n).focus() } } });
+$$("[data-tab]").forEach(b => b.onclick = () => { tab(+b.dataset.tab); $("nav").scrollIntoView(); $("#t" + b.dataset.tab).focus({ preventScroll: true }) });
+$("#dl").onclick = () => $$("#slides img").forEach((im, i) => setTimeout(() => { const a = document.createElement("a"); a.href = im.src; a.download = `輪播_${i + 1}.jpg`; a.click() }, i * 300));
+tab(0); render(); slides(THEMES[S.theme] || THEMES[0]);
+</script>
+</body>
+</html>
